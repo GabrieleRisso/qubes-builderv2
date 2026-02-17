@@ -316,6 +316,17 @@ class Config:
             return result
         return self._templates
 
+    # Components that are Xen-specific and should be excluded for KVM builds
+    XEN_ONLY_COMPONENTS = {
+        "vmm-xen",
+        "vmm-xen-guest",
+        "vmm-xen-windows-pvdrivers",
+        "core-vchan-xen",
+        "vmm-xen-stubdom-linux",
+        "linux-pvgrub2",
+        "seabios",
+    }
+
     def get_components(self, filtered_components=None, url_match=False):
         if not self._components:
             # Load available component information from config
@@ -324,6 +335,14 @@ class Config:
                 components_from_config.append(
                     self.get_component_from_dict_or_string(c)
                 )
+
+            # When backend-vmm is kvm, automatically exclude Xen-only
+            # components even if they appear in the config
+            if self.backend_vmm == "kvm":
+                components_from_config = [
+                    c for c in components_from_config
+                    if c.name not in self.XEN_ONLY_COMPONENTS
+                ]
 
             self._components = components_from_config
 

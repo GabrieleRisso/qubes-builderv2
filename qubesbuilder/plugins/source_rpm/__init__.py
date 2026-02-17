@@ -318,6 +318,10 @@ class RPMSourcePlugin(RPMDistributionPlugin, SourcePlugin):
                 mock_cmd.append("--plugin-option=root_cache:age_check=False")
             if self.config.increment_devel_versions:
                 mock_cmd.append(f"--define 'dist .{dist_tag}'")
+            if self.config.backend_vmm:
+                mock_cmd.append(
+                    f"--define 'backend_vmm {self.config.backend_vmm}'"
+                )
             if chroot_cache.exists():
                 mock_cmd.append("--no-clean")
 

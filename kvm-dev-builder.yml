@@ -1,0 +1,107 @@
+git:
+  baseurl: https://github.com
+  prefix: QubesOS/qubes-
+  branch: main
+  maintainers:
+    # marmarek
+    - '0064428F455451B3EBE78A7F063938BA42CFA724'
+    # simon
+    - '274E12AB03F2FE293765FC06DA0434BC706E1FCF'
+
+# KVM backend - replaces Xen with KVM/QEMU
+backend-vmm: kvm
+debug: true
+verbose: true
+qubes-release: r4.3-kvm-dev
+
+# Minimal set for initial KVM testing
+distributions:
+  - host-fc41
+  - vm-fc42
+
+components:
+  - builder-rpm:
+      packages: False
+      branch: main
+  - builder-debian:
+      packages: False
+      branch: main
+
+  # ---- KVM-ported components (from GabrieleRisso forks, kvm-v43 branch) ----
+  - core-vchan-socket:
+      url: https://github.com/GabrieleRisso/qubes-core-vchan-socket
+      branch: kvm-v43
+
+  - core-libvirt:
+      url: https://github.com/GabrieleRisso/qubes-core-libvirt
+      branch: kvm-v43
+
+  - core-qubesdb:
+      url: https://github.com/GabrieleRisso/qubes-core-qubesdb
+      branch: kvm-v43
+
+  - core-qrexec:
+      url: https://github.com/GabrieleRisso/qubes-core-qrexec
+      branch: kvm-v43
+
+  - linux-utils:
+      url: https://github.com/GabrieleRisso/qubes-linux-utils
+      branch: kvm-v43
+
+  - core-admin:
+      url: https://github.com/GabrieleRisso/qubes-core-admin
+      branch: kvm-v43
+
+  - core-agent-linux:
+      url: https://github.com/GabrieleRisso/qubes-core-agent-linux
+      branch: kvm-v43
+
+  - linux-kernel:
+      url: https://github.com/GabrieleRisso/qubes-linux-kernel
+      branch: kvm-v43
+      timeout: 21600
+
+  - gui-common
+  - gui-daemon:
+      url: https://github.com/GabrieleRisso/qubes-gui-daemon
+      branch: kvm-v43
+
+  - gui-agent-linux:
+      url: https://github.com/GabrieleRisso/qubes-gui-agent-linux
+      branch: kvm-v43
+
+  # ---- Standard components (unchanged for KVM) ----
+  - core-admin-client
+  - core-admin-linux
+  - python-objgraph:
+      branch: main
+  - python-fido2:
+      branch: main
+  - python-qasync
+  - rpm-oxide
+  - artwork
+  - grub2
+  - meta-packages
+  - qubes-release
+
+  # ---- Xen components EXCLUDED ----
+  # vmm-xen, vmm-xen-guest, core-vchan-xen, seabios,
+  # vmm-xen-stubdom-linux, linux-pvgrub2
+
+executor:
+  type: qubes
+  options:
+    dispvm: "@dispvm"
+
+stages:
+  - fetch
+  - prep
+  - build
+  - post
+  - verify
+  - sign:
+      executor:
+        type: local
+  - publish:
+      executor:
+        type: local
