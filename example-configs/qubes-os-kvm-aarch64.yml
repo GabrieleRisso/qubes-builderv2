@@ -1,0 +1,181 @@
+git:
+  baseurl: https://github.com
+  prefix: QubesOS/qubes-
+  branch: main
+  maintainers:
+    # marmarek
+    - '0064428F455451B3EBE78A7F063938BA42CFA724'
+    # simon
+    - '274E12AB03F2FE293765FC06DA0434BC706E1FCF'
+
+# KVM backend on ARM64 (aarch64) -- Snapdragon X2 Elite target
+backend-vmm: kvm
+target-arch: aarch64
+debug: true
+verbose: true
+qubes-release: r4.3-kvm-aarch64
+
+distributions:
+  - host-fc42
+  - vm-trixie
+  - vm-fc42
+  - vm-fc43
+
+templates:
+  - fedora-42-xfce:
+      dist: fc42
+      flavor: xfce
+      options:
+        - selinux
+
+components:
+  - builder-rpm:
+      packages: False
+      branch: main
+  - builder-debian:
+      packages: False
+      branch: main
+
+  # ---- KVM-specific: vchan-socket replaces vchan-xen ----
+  - core-vchan-socket
+
+  # ---- Kept from Xen config (hypervisor-agnostic) ----
+  - core-libvirt
+  - core-qubesdb
+  - core-qrexec
+  - linux-utils
+  - python-objgraph:
+      branch: main
+  - python-fido2:
+      branch: main
+  - python-qasync
+  - python-panflute:
+      branch: main
+  - rpm-oxide
+  - core-admin
+  - core-admin-client
+  - core-admin-linux
+  - core-agent-linux
+  - linux-firmware
+  - linux-kernel:
+      branch: stable-6.15
+      timeout: 21600
+  - linux-kernel-latest:
+      url: https://github.com/QubesOS/qubes-linux-kernel
+      branch: main
+      timeout: 21600
+  - artwork
+  - grub2
+  - grub2-theme
+  - gui-common
+  - gui-daemon
+  - gui-agent-linux
+  - app-linux-split-gpg:
+      branch: main
+  - app-linux-split-gpg2:
+      branch: main
+  - app-linux-gpg-sign:
+      branch: main
+  - app-thunderbird:
+      branch: main
+  - app-linux-pdf-converter:
+      branch: main
+  - app-linux-img-converter:
+      branch: main
+  - app-linux-input-proxy:
+      branch: main
+  - app-linux-usb-proxy
+  - app-linux-snapd-helper:
+      branch: main
+  - app-shutdown-idle:
+      branch: main
+  - app-yubikey:
+      branch: main
+  - app-u2f:
+      branch: main
+  - video-companion
+  - notification-proxy
+  - screenshot-helper
+  - python-looseversion
+  - salt
+  - mgmt-salt
+  - mgmt-salt-base
+  - mgmt-salt-base-topd
+  - mgmt-salt-base-config
+  - mgmt-salt-dom0-qvm
+  - mgmt-salt-dom0-virtual-machines
+  - mgmt-salt-dom0-update
+  - ansible
+  - infrastructure:
+      branch: main
+  - repo-templates
+  - meta-packages
+  - manager
+  - desktop-linux-common
+  - desktop-linux-kde
+  - desktop-linux-xfce4
+  - desktop-linux-xfce4-xfwm4
+  - desktop-linux-i3
+  - desktop-linux-i3-settings-qubes
+  - desktop-linux-awesome
+  - desktop-linux-manager
+  - desktop-linux-menu
+  - disk-password-gui
+  - xfdesktop
+  - fwupd
+  - flashrom
+  - grubby-dummy:
+      branch: main
+  - dummy-psu
+  - dummy-backlight
+  - linux-gbulb:
+      branch: main
+  - linux-scrypt
+  - qubes-release
+  - dist-upgrade
+  - blivet
+  - lorax-templates
+  - anaconda
+  - anaconda-addon
+  - initial-setup
+  - sbsigntools:
+      branch: main
+  - tpm-extra
+  - trousers-changer
+  - xscreensaver
+  - remote-support
+
+  # ---- x86-specific packages EXCLUDED for ARM64 build ----
+  # intel-microcode         (x86 Intel CPU microcode)
+  # xorg-x11-server         (x86-specific X server build, use distro on ARM64)
+
+  # ---- Xen-specific packages EXCLUDED for KVM build ----
+  # vmm-xen              (Xen hypervisor - not needed, KVM is in kernel)
+  # vmm-xen-guest        (Xen guest tools)
+  # vmm-xen-windows-pvdrivers  (Xen PV drivers for Windows)
+  # core-vchan-xen       (replaced by core-vchan-socket above)
+  # seabios              (Xen-specific BIOS, KVM uses OVMF/AAVMF from distro)
+  # vmm-xen-stubdom-linux (Xen stubdom)
+  # linux-pvgrub2        (Xen PV bootloader)
+  # antievilmaid         (Xen-specific TPM integration)
+
+executor:
+  type: qubes
+  options:
+    dispvm: "@dispvm"
+
+stages:
+  - fetch
+  - prep
+  - build
+  - post
+  - verify
+  - sign:
+      executor:
+        type: local
+  - publish:
+      executor:
+        type: local
+  - upload:
+      executor:
+        type: local
